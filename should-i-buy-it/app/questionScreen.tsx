@@ -26,7 +26,7 @@ export default function QuestionScreen() {
     } else if (next.startsWith("R")) {
       router.push({
         pathname: "/resultScreen",
-        params: { resultId: next },
+        params: { resultId: next, name, price },
       });
     }
   };

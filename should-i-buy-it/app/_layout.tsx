@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SettingsProvider } from "./context/settingsContext";
+import { PurchasesProvider } from "./context/purchaseContext";
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -14,7 +15,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const colorScheme = useColorScheme();
 
   return (
-    <><SettingsProvider>{children}</SettingsProvider><ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <><SettingsProvider>{children}</SettingsProvider>
+    <PurchasesProvider>{children}</PurchasesProvider>
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />

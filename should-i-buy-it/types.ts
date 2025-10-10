@@ -6,7 +6,7 @@ export type RootStackParamList = {
 export type QuestionNode = {
   text: string;
   subtext?: string;
-  options: { [key: string]: string }; // oui / non → "Qx" ou "Rx"
+  options: { [key: string]: string };
 };
 
 export type ResultNode = {

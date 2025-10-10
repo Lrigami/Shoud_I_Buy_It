@@ -24,7 +24,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="lists"
         options={{
           title: 'Mes listes',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="list.bullet" color={color} />,

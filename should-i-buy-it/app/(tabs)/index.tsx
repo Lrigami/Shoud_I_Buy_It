@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import ParallaxScrollView from '@/components/parallax-scroll-view';
+import { Link } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 
@@ -20,7 +21,11 @@ export default function HomeScreen() {
       }>
 
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="subtitle">Nouvel achat</ThemedText>
+        <Link href="../newPurchase">
+          <Link.Trigger>
+            <ThemedText type="subtitle">Nouvel achat</ThemedText>
+          </Link.Trigger>
+        </Link>
         {/* <ThemedText>
           Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
           Press{' '}

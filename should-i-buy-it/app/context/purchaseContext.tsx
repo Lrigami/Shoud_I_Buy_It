@@ -1,33 +1,56 @@
 // context/PurchasesContext.tsx
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo  } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export type Purchase = {
-    id: number;
+    id: string,
     name: string;
     price: number;
-    date: Date;
+    date: string;
     type: string;
 };
 
 type PurchasesContextType = {
   purchases: Purchase[];
   addPurchase: (purchase: Purchase) => void;
+  updatePurchase: (date: string, updates: Partial<Purchase>) => void;
 };
 
 const PurchasesContext = createContext<PurchasesContextType>({
   purchases: [],
   addPurchase: () => {},
+  updatePurchase: () => {},
 });
 
 export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [purchases, setPurchases] = useState<Purchase[]>([]);
 
+  useEffect(() => {
+    const loadPurchases = async () => {
+      const data = await AsyncStorage.getItem("purchases");
+      if (data) setPurchases(JSON.parse(data));
+    };
+    loadPurchases();
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.setItem("purchases", JSON.stringify(purchases));
+  }, [purchases]);
+
   const addPurchase = (purchase: Purchase) => {
     setPurchases((prev) => [...prev, purchase]);
   };
 
+  const updatePurchase = (date: string, updates: Partial<Purchase>) => {
+    setPurchases((prev) =>
+      prev.map((p) => (p.date === date ? { ...p, ...updates } : p))
+    );
+  };
+  
+  const value = useMemo(() => ({ purchases, addPurchase, updatePurchase }), [purchases]);
+
   return (
-    <PurchasesContext.Provider value={{ purchases, addPurchase }}>
+    <PurchasesContext.Provider value={value}>
       {children}
     </PurchasesContext.Provider>
   );

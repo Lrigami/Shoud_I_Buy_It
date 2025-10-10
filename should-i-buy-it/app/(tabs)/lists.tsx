@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Link } from 'expo-router';
 import { Fonts } from '@/constants/theme';
 
 export default function TabTwoScreen() {
@@ -21,31 +22,27 @@ export default function TabTwoScreen() {
           }>
 
       <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Achats abandonnés
-        </ThemedText>
+        <Link href="../noPurchases">
+          <Link.Trigger>
+            <ThemedText type="title" style={{ fontFamily: Fonts.rounded, }}> Achats abandonnés </ThemedText>
+          </Link.Trigger>
+        </Link>
       </ThemedView>
+
       <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          En réflexion
-        </ThemedText>
+        <Link href="../toThinkAbout">
+          <Link.Trigger>
+            <ThemedText type="title" style={{ fontFamily: Fonts.rounded, }}> En réflexion </ThemedText>
+          </Link.Trigger>
+        </Link>
       </ThemedView>
+
       <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Achats effectués
-        </ThemedText>
+        <Link href="../purchases">
+          <Link.Trigger>
+            <ThemedText type="title" style={{ fontFamily: Fonts.rounded, }}> Achats </ThemedText>
+          </Link.Trigger>
+        </Link>
       </ThemedView>
 
     </ParallaxScrollView>

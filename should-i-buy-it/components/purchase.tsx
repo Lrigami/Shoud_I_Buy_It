@@ -15,7 +15,7 @@ import { ThemedText } from "@/components/themed-text";
 type Props = {
   name: string;
   price: string;
-  date: Date;
+  date: string;
 };
 
 export default function PurchaseCard({ name, price, date }: Readonly<Props>) {
@@ -23,7 +23,7 @@ export default function PurchaseCard({ name, price, date }: Readonly<Props>) {
     <View style={styles.container}>
       <ThemedText style={styles.subtext}>{name}</ThemedText>
       <ThemedText style={styles.subtext}>{price}€</ThemedText>
-      <ThemedText style={styles.subtext}>{String(date)}</ThemedText>
+      <ThemedText style={styles.subtext}>{date}</ThemedText>
     </View>
   );
 }

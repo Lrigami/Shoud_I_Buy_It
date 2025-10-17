@@ -1,21 +1,25 @@
 import React from "react";
 import { StyleSheet, View, TouchableOpacity, FlatList, Alert  } from "react-native";
-import { ArrowRight, RefreshCw } from "lucide-react-native";
+import { ArrowRight, RefreshCw, X } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/themed-text";
 import PurchaseCard from "@/components/purchase";
 import { usePurchases } from "./context/purchaseContext";
 
 export default function NotPurchased() {
-    const { purchases, updatePurchase } = usePurchases();
+    const { purchases, updatePurchase, removePurchase } = usePurchases();
     const noPurchases = purchases.filter((p) => p.type === "NONACHAT");
     const router = useRouter();
 
   return (
     <View style={styles.container}>
-        <ThemedText>Achats abandonnés&nbsp;:</ThemedText>
+      <View style={styles.titleContainer}>
+        <ThemedText type="big" style={styles.title}>Achats abandonnés</ThemedText>
+      </View>
         <FlatList
             data={noPurchases}
+            style={styles.list}
+            contentContainerStyle={{alignItems: 'center'}}
             keyExtractor={(item) => item.date}
             renderItem={({ item }) => (
                 <View style={styles.item}>
@@ -49,6 +53,20 @@ export default function NotPurchased() {
                         >
                             <RefreshCw size={24} color="blue" />
                         </TouchableOpacity>
+
+                        <TouchableOpacity
+                            onPress={() => {
+                              Alert.alert(
+                                `Supprimer cet élément ?`,
+                                "Cette action est irréversible.",
+                                [
+                                  { text: "Oui", onPress: () => removePurchase(item.date) },
+                                  { text: "Non", style: "cancel" },
+                                ]
+                              );
+                            }}>
+                            <X size={24} color="red" />
+                        </TouchableOpacity>
                     </View>
                 </View>
             )}
@@ -57,11 +75,26 @@ export default function NotPurchased() {
   );
 }
 
+export const screenOptions = {
+  headerShown: false,
+};
+
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: 'center',
+    width: '100%',
+  },
+  titleContainer: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 50,
+    paddingBottom: 30,
+    backgroundColor: '#e4976aff',
+    alignItems: "center",
+  },
+  title: {
+    color: '#fff',
   },
   subtext: {
     fontSize: 14,
@@ -69,13 +102,27 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     color: "#666",
   },
+  list: {
+    width: '100%',
+    flexDirection: 'column',
+    gap: 8,
+  },
   item: {
-    marginBottom: 20,
+    display: 'flex',
+    flexDirection: 'column',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: "#fff",
+    borderRadius: 10,
+    width: 300,
+    margin: 10,
+    justifyContent: "center",
+    height: 'auto',
   },
   actions: {
     flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 16,
-    marginTop: 8,
+    justifyContent: "center",
+    marginTop: 10,
+    gap: 28,
   },
 });

@@ -14,12 +14,14 @@ type PurchasesContextType = {
   purchases: Purchase[];
   addPurchase: (purchase: Purchase) => void;
   updatePurchase: (date: string, updates: Partial<Purchase>) => void;
+  removePurchase: (date: string) => void;
 };
 
 const PurchasesContext = createContext<PurchasesContextType>({
   purchases: [],
   addPurchase: () => {},
   updatePurchase: () => {},
+  removePurchase: () => {},
 });
 
 export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -47,7 +49,11 @@ export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     );
   };
   
-  const value = useMemo(() => ({ purchases, addPurchase, updatePurchase }), [purchases]);
+  const removePurchase = (date: string) => {
+    setPurchases((prev) => prev.filter(p => p.date !== date));
+  };
+
+  const value = useMemo(() => ({ purchases, addPurchase, updatePurchase, removePurchase }), [purchases]);
 
   return (
     <PurchasesContext.Provider value={value}>

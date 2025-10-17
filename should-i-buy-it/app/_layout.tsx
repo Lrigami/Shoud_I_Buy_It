@@ -15,14 +15,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const colorScheme = useColorScheme();
 
   return (
-    <><SettingsProvider>{children}</SettingsProvider>
-    <PurchasesProvider>{children}</PurchasesProvider>
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider></>
+    <SettingsProvider>
+      <PurchasesProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+          </Stack>
+          <StatusBar style="auto" />
+        </ThemeProvider>
+      </PurchasesProvider>
+    </SettingsProvider>
   );
 }

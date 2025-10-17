@@ -1,103 +1,156 @@
-import { StyleSheet } from 'react-native';
-
+import { StyleSheet, View, Image } from 'react-native';
+import { useState, useEffect } from 'react';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
+import { Plus } from "lucide-react-native";
 import { Link } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { usePurchases } from "../context/purchaseContext";
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function HomeScreen() {
+  const [total, setTotal] = useState(0);
+  const { purchases } = usePurchases();
+  const noPurchases = purchases.filter((p) => p.type === "NONACHAT");
+  const theme = useColorScheme();
+
+  useEffect(() => {
+    const totalAmount = noPurchases.reduce((acc, p) => acc + p.price, 0).toFixed(2);
+    setTotal(Number(totalAmount));
+  }, [noPurchases]);
+
   return (
     <ParallaxScrollView
-      headerBackgroundColor={{ light: '#fffde3ff', dark: '#296881ff' }}
+      headerBackgroundColor={{ light: "hsla(129, 33%, 80%, 1.00)", dark: 'hsla(129, 33%, 65%, 1.00)' }}
       headerImage={
-        // Uncomment and use the Image component if needed
-        // <Image
-        //   source={require('@/assets/images/partial-react-logo.png')}
-        //   style={styles.reactLogo}
-        // />
-        <ThemedText style={styles.reactLogo}>
-          Should I Buy it?
-        </ThemedText>
+        <View style={styles.header}>
+          {theme == "light" ? 
+            (<Image
+              source={require('@/assets/images/money-jar-orange.png')}
+              style={styles.logo}
+            />) : (
+            <Image
+              source={require('@/assets/images/money-jar-orange-dark.png')}
+              style={styles.logo}
+            />
+            )}
+          <ThemedText style={styles.headerText}>
+            Should I Buy it?
+          </ThemedText>
+        </View>
       }>
 
-      <ThemedView style={styles.titleContainer}>
+      <ThemedView style={styles.container}>
         <Link href="../newPurchase">
           <Link.Trigger>
-            <ThemedText type="subtitle">Nouvel achat</ThemedText>
+            <View style={theme == "light" ? styles.CTA_light : styles.CTA_dark}>
+              <Plus size={40} color={theme == "light" ? "#1a1a1aff" : "#ECEDEE"}/>
+              <ThemedText type="CTA">Nouvel achat</ThemedText>
+            </View>
           </Link.Trigger>
         </Link>
-        {/* <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
+      </ThemedView>
+
+      <ThemedView style={styles.savedContainer}>
+        <View style={theme == "light" ? styles.saved_light : styles.saved_dark}>
+          <ThemedText type="big">
+            {total}€
+          </ThemedText>
           <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText> */}
+            économisés
+          </ThemedText>
+        </View>
       </ThemedView>
 
-      <ThemedView style={styles.stepContainer}>
-        {/* <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link> */}
-
-        <ThemedText>
-          // Total économisé depuis le début d'utilisation de cette app 
-        </ThemedText>
-      </ThemedView>
-
-      <ThemedView style={styles.stepContainer}>
-        {/* <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText> */}
-      </ThemedView>
     </ParallaxScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  header: {
+    bottom: 0,
+    left: 0,
+    flexDirection: 'column',
+    height: '100%',
+    width: '100%',
+  },
+  container: {
+    flexDirection: 'column',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
+    marginBottom: 20,
   },
   stepContainer: {
     gap: 8,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
+  logo: {
+    height: 100,
+    width: 100,
     bottom: 0,
-    left: 0,
+    right: 0,
     position: 'absolute',
   },
+  headerText: {
+    position: 'absolute',
+    fontSize: 80,
+    fontWeight: 'bold',
+    lineHeight: 80,
+    color: '#fff',
+    textDecorationColor: '#000',
+    textShadowColor: "#517056",
+    textShadowRadius: 2,
+    textShadowOffset: { width: 1, height: 1},
+    zIndex: 4,
+    top: 60,
+    height: '100%',
+  },
+  savedContainer: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  saved_light: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 250,
+    height: 250,
+    borderRadius: '100%',
+    borderWidth: 5,
+    borderColor: '#9dcea4ff',
+  }, 
+  saved_dark: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 250,
+    height: 250,
+    borderRadius: '100%',
+    borderWidth: 5,
+    borderColor: 'hsla(129, 33%, 50%, 1.00)',
+  }, 
+  CTA_light: {
+    borderWidth: 2,
+    borderColor: "#FD7E14",
+    backgroundColor: "#FD7E14",
+    width: 250,
+    borderRadius: 50,
+    textAlign: 'center',
+    padding: 10,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  CTA_dark: {
+    borderWidth: 2,
+    borderColor: "hsla(27, 98%, 35%, 1.00)",
+    backgroundColor: "hsla(27, 98%, 35%, 1.00)",
+    width: 250,
+    borderRadius: 50,
+    textAlign: 'center',
+    padding: 10,
+    flexDirection: 'row',
+    gap: 8,
+  }
 });

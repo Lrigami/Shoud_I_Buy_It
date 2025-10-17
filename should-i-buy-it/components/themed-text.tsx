@@ -5,7 +5,7 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
-  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link';
+  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link' | 'CTA' | 'big';
 };
 
 export function ThemedText({
@@ -26,6 +26,8 @@ export function ThemedText({
         type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,
         type === 'subtitle' ? styles.subtitle : undefined,
         type === 'link' ? styles.link : undefined,
+        type === 'CTA' ? styles.CTA : undefined,
+        type === 'big' ? styles.big : undefined,
         style,
       ]}
       {...rest}
@@ -38,15 +40,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
+  big: {
+    fontSize: 32,
+    lineHeight: 30,
+    fontWeight: '600',
+  },
   defaultSemiBold: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 20,
+    lineHeight: 40,
     fontWeight: '600',
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
     lineHeight: 32,
+    textAlign: 'center',
+    marginBottom: 10,
   },
   subtitle: {
     fontSize: 20,
@@ -57,4 +66,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#0a7ea4',
   },
+  CTA: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  }
 });

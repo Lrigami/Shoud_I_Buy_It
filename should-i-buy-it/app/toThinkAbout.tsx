@@ -4,21 +4,23 @@ Bouton : définir une date pour retenter le questionnaire avec envoi de notifica
 
 import React from "react";
 import { StyleSheet, View, TouchableOpacity , FlatList, Alert  } from "react-native";
-import { ArrowRight, RefreshCw, Bell, X } from "lucide-react-native";
+import { FolderSync, RefreshCw, Bell, Trash2 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/themed-text";
 import PurchaseCard from "@/components/purchase";
 import { usePurchases } from "./context/purchaseContext";
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function ThinkAbout() {
     const { purchases, updatePurchase, removePurchase  } = usePurchases();
     const thinkAboutPurchases = purchases.filter((p) => p.type === "REFLECHIR");
     const router = useRouter();
+    const theme = useColorScheme();
 
   return (
     <View style={styles.container}>
-      <View style={styles.titleContainer}>        
-        <ThemedText type="big" style={styles.title}>A réfléchir</ThemedText>
+      <View style={styles.titleContainer} backgroundColor={theme == "light" ? "hsla(129, 33%, 80%, 1.00)" : "hsla(129, 33%, 35%, 1.00)"}>        
+        <ThemedText type="big">A réfléchir</ThemedText>
       </View>
 
         <FlatList
@@ -27,7 +29,7 @@ export default function ThinkAbout() {
             contentContainerStyle={{alignItems: 'center'}}
             keyExtractor={(item) => item.date}
             renderItem={({ item }) => (
-                <View style={styles.item}>
+                <View style={theme == "light" ? styles.item_light : styles.item_dark}>
                     <PurchaseCard name={item.name} price={String(item.price)} date={new Date(item.date).toLocaleDateString()}></PurchaseCard>
                     <View style={styles.actions}>
                         {/* Déplacer vers liste ACHAT */}
@@ -43,7 +45,7 @@ export default function ThinkAbout() {
                                     ]
                                 );
                             }}>
-                            <ArrowRight size={24} color="green" />
+                            <FolderSync size={24} color="#008d52ff"/>
                         </TouchableOpacity>
 
                         {/* Retenter questionnaire */}
@@ -55,7 +57,7 @@ export default function ThinkAbout() {
                               })
                             }
                         >
-                            <RefreshCw size={24} color="blue" />
+                            <RefreshCw size={24} color="#008d52ff" />
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -69,7 +71,7 @@ export default function ThinkAbout() {
                                 ]
                               );
                             }}>
-                            <X size={24} color="red" />
+                            <Trash2 size={24} color="#FD7E14" />
                         </TouchableOpacity>
 
                         {/* Définir notification */}
@@ -89,6 +91,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: 'center',
     width: '100%',
+    marginBottom: 110,
   },
   titleContainer: {
     width: '100%',
@@ -97,9 +100,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     backgroundColor: '#e4976aff',
     alignItems: "center",
-  },
-  title: {
-    color: '#fff',
+    marginBottom: 10,
   },
   subtext: {
     fontSize: 14,
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 8,
   },
-  item: {
+  item_light: {
     display: 'flex',
     flexDirection: 'column',
     backgroundColor: '#fff',
@@ -123,6 +124,20 @@ const styles = StyleSheet.create({
     margin: 10,
     justifyContent: "center",
     height: 'auto',
+    padding: 5,
+  },
+  item_dark: {
+    display: 'flex',
+    flexDirection: 'column',
+    backgroundColor: '#363636ff',
+    borderWidth: 1,
+    borderColor: "#363636ff",
+    borderRadius: 10,
+    width: 300,
+    margin: 10,
+    justifyContent: "center",
+    height: 'auto',
+    padding: 5,
   },
   actions: {
     flexDirection: "row",

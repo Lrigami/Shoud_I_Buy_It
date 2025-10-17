@@ -11,6 +11,7 @@ Il va falloir enregistrer tout cela dans un fichier JSON purchases.json avec ces
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { ThemedText } from "@/components/themed-text";
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 type Props = {
   name: string;
@@ -19,25 +20,46 @@ type Props = {
 };
 
 export default function PurchaseCard({ name, price, date }: Readonly<Props>) {
+  const theme = useColorScheme();
+
   return (
     <View style={styles.container}>
-      <ThemedText style={styles.subtext}>{name}</ThemedText>
-      <ThemedText style={styles.subtext}>{price}€</ThemedText>
-      <ThemedText style={styles.subtext}>{date}</ThemedText>
+      <ThemedText style={theme == "light" ? styles.title_light : styles.title_dark}>{name}</ThemedText>
+      <ThemedText style={theme == "light" ? styles.subtext_light : styles.subtext_dark}>{price}€</ThemedText>
+      <ThemedText style={theme == "light" ? styles.date_light : styles.date_dark}>{date}</ThemedText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
     alignItems: "center",
     justifyContent: "center",
   },
-  subtext: {
-    fontSize: 14,
+  title_light: {
+    fontSize: 22,
+    textAlign: 'center',
+  },
+  title_dark: {
+    fontSize: 22,
+    textAlign: 'center',
+  },
+  subtext_light: {
+    fontSize: 18,
     textAlign: "center",
-    marginBottom: 20,
+    marginBottom: 5,
+  },
+  subtext_dark: {
+    fontSize: 18,
+    textAlign: "center",
+    marginBottom: 5,
+  },
+  date_light: {
+    fontSize: 14,
+    color: "#666",
+  },
+  date_dark: {
+    fontSize: 14,
     color: "#666",
   },
 });

@@ -3,13 +3,14 @@ Bouton : définir une date pour retenter le questionnaire avec envoi de notifica
 */
 
 import React, { useState } from "react";
-import { StyleSheet, View, TouchableOpacity , FlatList, Alert, TextInput, Button  } from "react-native";
-import { RefreshCw, X } from "lucide-react-native";
+import { StyleSheet, View, TouchableOpacity , FlatList, Alert, TextInput, KeyboardAvoidingView, Platform  } from "react-native";
+import { RefreshCw, Trash2, Plus } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/themed-text";
 import PurchaseCard from "@/components/purchase";
 import { usePurchases } from "./context/purchaseContext";
 import uuid from "react-native-uuid";
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function NewPurchaseScreen() {
   const { purchases, removePurchase, addPurchase  } = usePurchases();
@@ -18,6 +19,7 @@ export default function NewPurchaseScreen() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const router = useRouter();
+  const theme = useColorScheme();
 
   function addToList()
   {
@@ -28,38 +30,44 @@ export default function NewPurchaseScreen() {
         date: new Date().toISOString(),
         type: "ENVIE",
       });
+    setName("");
+    setPrice("");
   }
 
   return (
     <View style={styles.container}>
-        <View style={styles.titleContainer}>
-          <ThemedText type="big" style={styles.title}>Liste d'envies</ThemedText>
+        <View style={styles.titleContainer} backgroundColor={theme == "light" ? "hsla(129, 33%, 80%, 1.00)" : "hsla(129, 33%, 35%, 1.00)"}>
+          <ThemedText type="big">Liste d'envies</ThemedText>
         </View>
-        <TouchableOpacity
-          style={styles.CTA}
-            onPress={() => setShowAdd(true)}
-        >
-        <ThemedText type="CTA">Ajouter</ThemedText>
-        </TouchableOpacity>
 
         {showAdd? (
-        <View style={styles.modal}>
-            <TextInput
-                style={styles.input}
-                placeholder="Nom de l'achat"
-                value={name}
-                onChangeText={setName}
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Prix (€). ex: 50.45"
-                value={price}
-                keyboardType="numeric"
-                onChangeText={setPrice}
-            />
-            <Button title="Ajouter à la liste" onPress={() => {addToList(); setShowAdd(false)}} />
-            <Button title="Annuler" onPress={() => {setShowAdd(false)}} />
-        </View>) : ("")}
+          <KeyboardAvoidingView
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              style={styles.avoiding}>
+                <View style={theme == "light" ? styles.modal_light : styles.modal_dark}>
+                    <TextInput
+                        style={theme == "light" ? styles.input_light : styles.input_dark}
+                        placeholder="Nom de l'achat"
+                        placeholderTextColor={theme == "light" ? "#1a1a1aff" : "#8a8a8aff"}
+                        value={name}
+                        onChangeText={setName}
+                    />
+                    <TextInput
+                        style={theme == "light" ? styles.input_light : styles.input_dark}
+                        placeholder="Prix (€). ex: 50.45"
+                        placeholderTextColor={theme == "light" ? "#1a1a1aff" : "#8a8a8aff"}
+                        value={price}
+                        keyboardType="numeric"
+                        onChangeText={setPrice}
+                    />
+                    <TouchableOpacity style={theme == "light" ? styles.CTA_modal_light : styles.CTA_modal_dark} onPress={() => {addToList(); setShowAdd(false)}}>
+                      <ThemedText type="subtitle">Ajouter à la liste</ThemedText>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={theme == "light" ? styles.CTA_secondary_light : styles.CTA_secondary_dark} onPress={() => {setShowAdd(false); setName(""); setPrice("")}}>
+                      <ThemedText type="subtitle">Annuler</ThemedText>
+                    </TouchableOpacity>
+                </View>
+            </KeyboardAvoidingView>) : ("")}
             
         <FlatList
             data={wantedPurchases}
@@ -67,7 +75,7 @@ export default function NewPurchaseScreen() {
             contentContainerStyle={{alignItems: 'center'}}
             keyExtractor={(item) => item.date}
             renderItem={({ item }) => (
-                <View style={styles.item}>
+                <View style={theme == "light" ? styles.item_light : styles.item_dark}>
                     <PurchaseCard name={item.name} price={String(item.price)} date={new Date(item.date).toLocaleDateString()}></PurchaseCard>
                     <View style={styles.actions}>
                         {/* Tenter le questionnaire */}
@@ -79,7 +87,7 @@ export default function NewPurchaseScreen() {
                               })
                             }
                         >
-                            <RefreshCw size={24} color="blue" />
+                            <RefreshCw size={24} color="#008d52ff" />
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -93,7 +101,7 @@ export default function NewPurchaseScreen() {
                                 ]
                               );
                             }}>
-                            <X size={24} color="red" />
+                            <Trash2 size={24} color="#FD7E14" />
                         </TouchableOpacity>
 
                         {/* Définir notification */}
@@ -104,28 +112,36 @@ export default function NewPurchaseScreen() {
                 </View>
             )}
         />
+
+        <TouchableOpacity
+          style={theme == "light" ? styles.CTA_light : styles.CTA_dark}
+            onPress={() => setShowAdd(true)}
+        >
+          <Plus size={40} color={theme == "light" ? "#1a1a1aff" : "#ECEDEE"}/>
+          <ThemedText type="CTA" >Ajouter</ThemedText>
+        </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  avoiding:{
+    alignItems: "center",
+  }, 
   container: {
     alignItems: "center",
     justifyContent: 'center',
     width: '100%',
     height: '100%',
-    overflow: 'scroll',
+    marginBottom: 250,
   },
   titleContainer: {
     width: '100%',
     padding: 20,
     paddingTop: 50,
     paddingBottom: 30,
-    backgroundColor: '#e4976aff',
     alignItems: "center",
-  },
-  title: {
-    color: '#fff',
+    marginBottom: 10,
   },
   subtext: {
     fontSize: 14,
@@ -138,7 +154,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 8,
   },
-  item: {
+  item_light: {
     display: 'flex',
     flexDirection: 'column',
     backgroundColor: '#fff',
@@ -149,6 +165,20 @@ const styles = StyleSheet.create({
     margin: 10,
     justifyContent: "center",
     height: 'auto',
+    padding: 5,
+  },
+  item_dark: {
+    display: 'flex',
+    flexDirection: 'column',
+    backgroundColor: '#363636ff',
+    borderWidth: 1,
+    borderColor: "#363636ff",
+    borderRadius: 10,
+    width: 300,
+    margin: 10,
+    justifyContent: "center",
+    height: 'auto',
+    padding: 5,
   },
   actions: {
     flexDirection: "row",
@@ -163,27 +193,132 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     borderRadius: 8,
   },
-  modal: {
-    width: "80%",
+  modal_light: {
+    width: 298,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: "#FD7E14",
     borderRadius: 8,
     backgroundColor: "#fff",
     textAlign: "center",
+    alignItems: "center",
     padding: 10,
     margin: 10,
-    position: "relative",
+    marginTop: 20,
+    position: 'absolute',
     zIndex: 2,
     gap: 3,
   },
-  CTA: {
-    width: '85%',
-    borderWidth: 2,
-    borderColor: '#e4976aff',
+  modal_dark: {
+    width: 298,
+    borderWidth: 1,
+    borderColor: "hsla(27, 98%, 35%, 1.00)",
     borderRadius: 8,
+    backgroundColor: "#363636ff",
+    textAlign: "center",
+    alignItems: "center",
+    padding: 10,
+    margin: 10,
+    marginTop: 20,
+    position: "absolute",
+    zIndex: 2,
+    gap: 3,
+  },
+  CTA_light: {
+    borderWidth: 2,
+    borderColor: "#FD7E14",
+    backgroundColor: "#FD7E14",
+    width: 250,
+    borderRadius: 50,
     textAlign: 'center',
     padding: 10,
-    position: 'absolute',
-    bottom: 10,
+    flexDirection: 'row',
+    gap: 16,
+    justifyContent: 'center',
+    position: 'fixed',
+    bottom: 70,
+    zIndex: 3,
+  },
+  CTA_dark: {
+    borderWidth: 2,
+    borderColor: "hsla(27, 98%, 35%, 1.00)",
+    backgroundColor: "hsla(27, 98%, 35%, 1.00)",
+    width: 250,
+    borderRadius: 50,
+    textAlign: 'center',
+    padding: 10,
+    flexDirection: 'row',
+    gap: 16,
+    justifyContent: "center",
+    position: 'fixed',
+    bottom: 70,
+    zIndex: 3,
+  },
+  CTA_modal_light: {
+    borderWidth: 2,
+    borderColor: "#FD7E14",
+    backgroundColor: "#FD7E14",
+    width: 250,
+    borderRadius: 50,
+    textAlign: 'center',
+    padding: 10,
+    marginBottom: 10,
+    flexDirection: 'row',
+    gap: 16,
+    justifyContent: 'center',
+  },
+  CTA_modal_dark: {
+    borderWidth: 2,
+    borderColor: "hsla(27, 98%, 35%, 1.00)",
+    backgroundColor: "hsla(27, 98%, 35%, 1.00)",
+    width: 250,
+    borderRadius: 50,
+    textAlign: 'center',
+    padding: 10,
+    marginBottom: 10,
+    flexDirection: 'row',
+    gap: 16,
+    justifyContent: "center",
+  },
+  CTA_secondary_light: {
+    borderWidth: 2,
+    borderColor: "#FD7E14",
+    width: 250,
+    borderRadius: 50,
+    textAlign: 'center',
+    padding: 10,
+    flexDirection: 'row',
+    gap: 16,
+    justifyContent: 'center',
+  },
+  CTA_secondary_dark: {
+    borderWidth: 2,
+    borderColor: "hsla(27, 98%, 35%, 1.00)",
+    width: 250,
+    borderRadius: 50,
+    textAlign: 'center',
+    padding: 10,
+    flexDirection: 'row',
+    gap: 16,
+    justifyContent: "center",
+  },
+  input_light: {
+    height: 40,
+    width: '95%',
+    margin: 12,
+    borderWidth: 1,
+    padding: 10,
+    borderColor: '#e4976aff',
+    borderRadius: 8,
+    color: '#1a1a1aff',
+  },
+  input_dark: {
+    height: 40,
+    width: "95%",
+    margin: 12,
+    borderWidth: 1,
+    padding: 10,
+    borderColor: "hsla(27, 98%, 35%, 1.00)",
+    borderRadius: 8,
+    color: "#d8d8d8ff"
   },
 });
